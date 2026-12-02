@@ -3,7 +3,7 @@ import { Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
 import { Cart, Order, PaymentOrder, Restaurant, SessionUser } from './models';
 
-const API_URL = 'http://localhost:5000/api';
+const API_URL = 'https://fooddelivery-api-zaj2.onrender.com/api';
 
 @Injectable({ providedIn: 'root' })
 export class ApiService {
