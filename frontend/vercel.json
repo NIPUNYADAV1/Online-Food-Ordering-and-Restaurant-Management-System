@@ -1,0 +1,9 @@
+
+{
+  "rewrites": [
+    {
+      "source": "/api/:path*",
+      "destination": "https://fooddelivery-api-zaj2.onrender.com/api/:path*"
+    }
+  ]
+}
