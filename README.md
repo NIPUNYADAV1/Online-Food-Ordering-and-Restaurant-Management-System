@@ -23,12 +23,13 @@ dotnet user-secrets set "Billing:KeyId" "YOUR_RAZORPAY_TEST_KEY_ID"
 dotnet user-secrets set "Billing:KeySecret" "YOUR_RAZORPAY_TEST_KEY_SECRET"
 dotnet user-secrets set "SeedAdmin:Email" "admin@example.com"
 dotnet user-secrets set "SeedAdmin:Password" "A_STRONG_ADMIN_PASSWORD"
+$env:OPENROUTER_API_KEY = "YOUR_ROTATED_OPENROUTER_API_KEY"
 dotnet run --urls http://localhost:5000
 ```
 
 The configured admin account is created the first time the API starts. The API seeds a sample restaurant and menu item. Public registration creates customer accounts; only an administrator can create restaurant-owner accounts and assign owners to restaurants.
 
-The connection string, JWT key, billing credentials, and admin bootstrap credentials can also be supplied through environment variables using the standard .NET `__` separator, such as `ConnectionStrings__Default` and `Billing__KeySecret`. The checked-in `appsettings.json` contains a placeholder database password only; it does not contain a JWT signing or payment secret.
+The connection string, JWT key, billing credentials, and admin bootstrap credentials can also be supplied through environment variables using the standard .NET `__` separator, such as `ConnectionStrings__Default` and `Billing__KeySecret`. Set `OPENROUTER_API_KEY` in the API process environment to enable the food-assistance chat; never put the key in Angular source code. Chat uses `openai/gpt-4o-mini` by default, configurable with `OpenRouter:Model`, and is limited to 10 requests per minute per client IP. The checked-in `appsettings.json` contains a placeholder database password only; it does not contain a JWT signing or payment secret.
 
 ## Configure and run the Angular app
 
@@ -46,6 +47,7 @@ Open `http://localhost:4200`. The Angular app expects the API at `http://localho
 
 - Customer registration and login with signed JWTs and BCrypt password hashes.
 - Restaurant and menu browsing, food-name search, and category filters.
+- Menu-aware food-assistance chatbot powered by OpenRouter.
 - Authenticated add, quantity update, remove, and clear cart operations. A cart is limited to one restaurant per checkout.
 - Razorpay test-mode order creation and server-side HMAC-SHA256 payment-signature verification.
 - Customer order history/status tracking; restaurant owners can advance their own orders through the fulfillment states.
@@ -58,6 +60,7 @@ Open `http://localhost:4200`. The Angular app expects the API at `http://localho
 |---|---|---|
 | `POST /api/auth/register`, `POST /api/auth/login` | Public | Customer account and JWT |
 | `GET /api/restaurants?search=&category=` | Public | Browse and search restaurants/menus |
+| `POST /api/chat` | Public, rate-limited | Ask the menu-aware food assistant for help |
 | `GET /api/cart`, `POST /api/cart/items`, `PUT /api/cart/items/{id}`, `DELETE /api/cart/items/{id}` | Customer | Cart management |
 | `POST /api/orders/payment/order`, `POST /api/orders/payment/verify` | Customer | Test checkout |
 | `GET /api/orders` | Customer | Order history and status |

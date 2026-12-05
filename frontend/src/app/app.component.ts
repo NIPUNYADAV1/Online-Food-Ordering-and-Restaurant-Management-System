@@ -4,7 +4,7 @@ import { FormsModule } from '@angular/forms';
 import { map } from 'rxjs';
 import { ApiService } from './api.service';
 import {
-  Cart, FoodItem, Order, PaymentOrder, Restaurant, SessionUser,
+  Cart, ChatMessage, FoodItem, Order, PaymentOrder, Restaurant, SessionUser,
 } from './models';
 
 declare global {
@@ -47,6 +47,11 @@ export class AppComponent implements OnInit {
   message = '';
   error = '';
   busy = false;
+  chatOpen = false;
+  chatBusy = false;
+  chatDraft = '';
+  chatError = '';
+  chatMessages: ChatMessage[] = [];
 
   constructor(
     private readonly api: ApiService,
@@ -89,6 +94,26 @@ export class AppComponent implements OnInit {
 
   applyFilters(): void {
     this.loadRestaurants();
+  }
+
+  sendChatMessage(): void {
+    const message = this.chatDraft.trim();
+    if (!message || this.chatBusy) return;
+
+    this.chatMessages = [...this.chatMessages, { role: 'user', content: message }];
+    this.chatDraft = '';
+    this.chatError = '';
+    this.chatBusy = true;
+    this.api.chat(message, this.chatMessages.slice(-12, -1)).subscribe({
+      next: ({ reply }) => {
+        this.chatMessages = [...this.chatMessages, { role: 'assistant', content: reply }];
+        this.chatBusy = false;
+      },
+      error: (error) => {
+        this.chatBusy = false;
+        this.chatError = error.error?.message ?? 'The assistant is temporarily unavailable. Please try again.';
+      },
+    });
   }
 
   loginOrRegister(): void {

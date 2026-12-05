@@ -1,7 +1,7 @@
 import { HttpClient } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 import { Observable } from 'rxjs';
-import { Cart, Order, PaymentOrder, Restaurant, SessionUser } from './models';
+import { Cart, ChatMessage, Order, PaymentOrder, Restaurant, SessionUser } from './models';
 
 const API_URL = '/api';
 
@@ -14,6 +14,10 @@ export class ApiService {
     if (search.trim()) params['search'] = search.trim();
     if (category) params['category'] = category;
     return this.http.get<Restaurant[]>(`${API_URL}/restaurants`, { params });
+  }
+
+  chat(message: string, history: ChatMessage[]): Observable<{ reply: string }> {
+    return this.http.post<{ reply: string }>(`${API_URL}/chat`, { message, history });
   }
 
   login(email: string, password: string): Observable<SessionUser> {

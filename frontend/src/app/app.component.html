@@ -254,4 +254,33 @@
   }
 </main>
 
+<aside class="chat-assistant" aria-label="Food ordering assistance">
+  @if (chatOpen) {
+    <section class="chat-panel" aria-label="Chat with Goodfood assistant">
+      <header class="chat-header">
+        <div><span class="chat-avatar">g</span><span><strong>Goodfood assistant</strong><small>Here to help you choose</small></span></div>
+        <button type="button" class="chat-close" (click)="chatOpen = false" aria-label="Close chat">×</button>
+      </header>
+      <div class="chat-log" role="log" aria-live="polite" aria-relevant="additions">
+        @if (chatMessages.length === 0) {
+          <div class="chat-bubble assistant-bubble">Hi! I can help you find something delicious from our menu. What are you in the mood for?</div>
+        }
+        @for (chatMessage of chatMessages; track $index) {
+          <div class="chat-bubble" [class.user-bubble]="chatMessage.role === 'user'" [class.assistant-bubble]="chatMessage.role === 'assistant'">{{ chatMessage.content }}</div>
+        }
+        @if (chatBusy) { <div class="chat-bubble assistant-bubble chat-typing" role="status">Thinking…</div> }
+        @if (chatError) { <p class="chat-error" role="alert">{{ chatError }}</p> }
+      </div>
+      <form class="chat-form" (ngSubmit)="sendChatMessage()">
+        <textarea name="chatDraft" [(ngModel)]="chatDraft" rows="2" maxlength="1000" placeholder="Ask about dishes, cuisines…" aria-label="Message the assistant" [disabled]="chatBusy" required></textarea>
+        <button class="chat-send" type="submit" [disabled]="chatBusy || !chatDraft.trim()" aria-label="Send message">↑</button>
+      </form>
+      <p class="chat-disclaimer">Menu suggestions only. Check dietary details with the restaurant.</p>
+    </section>
+  }
+  <button type="button" class="chat-launcher" (click)="chatOpen = !chatOpen" [attr.aria-expanded]="chatOpen" aria-label="Ask for food assistance">
+    <span aria-hidden="true">{{ chatOpen ? '×' : '✳' }}</span><span>{{ chatOpen ? 'Close' : 'Ask us' }}</span>
+  </button>
+</aside>
+
 <footer class="footer"><a class="brand" href="#"><span class="brand-mark">g</span><span>goodfood<span class="brand-dot">.</span></span></a><p>Made for good appetites and better days.</p><span>© GOODFOOD 2026</span></footer>

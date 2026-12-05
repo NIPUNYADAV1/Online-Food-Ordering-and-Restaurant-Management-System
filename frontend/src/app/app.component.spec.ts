@@ -18,6 +18,7 @@ describe('AppComponent', () => {
           provide: ApiService,
           useValue: {
             restaurants: () => of([]),
+            chat: () => of({ reply: 'Try our Avocado Grain Bowl.' }),
 
             verifyPayment: () => of({
               id: 42,
@@ -72,6 +73,20 @@ describe('AppComponent', () => {
     expect(compiled.querySelector('h1')?.textContent)
       .toContain('great meal');
 
+  });
+
+  it('sends a question to the food assistant and displays its reply', () => {
+    const fixture = TestBed.createComponent(AppComponent);
+    const app = fixture.componentInstance;
+    app.chatDraft = 'What should I try?';
+
+    app.sendChatMessage();
+    fixture.detectChanges();
+
+    expect(app.chatMessages.map((message) => message.content)).toEqual([
+      'What should I try?',
+      'Try our Avocado Grain Bowl.'
+    ]);
   });
 
 

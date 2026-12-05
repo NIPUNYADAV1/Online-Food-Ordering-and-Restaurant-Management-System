@@ -67,3 +67,8 @@ export interface PaymentOrder {
   amount: number;
   currency: string;
 }
+
+export interface ChatMessage {
+  role: 'user' | 'assistant';
+  content: string;
+}
