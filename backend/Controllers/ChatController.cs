@@ -30,6 +30,9 @@ public sealed class ChatController(
         if (string.IsNullOrWhiteSpace(request.Message))
             return BadRequest(new { message = "Enter a message for the assistant." });
 
+        if (request.History.Count > 12)
+            return BadRequest(new { message = "Chat history can contain at most 12 messages." });
+
         if (request.History.Any(message => message is null
                 || (message.Role != "user" && message.Role != "assistant")
                 || string.IsNullOrWhiteSpace(message.Content)))

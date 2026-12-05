@@ -42,7 +42,7 @@ npm start
 ```
 
 Open `http://localhost:4200`. The Angular app expects the API at `http://localhost:5000/api`.
-For local development, `ng serve` proxies `/api` to the deployed Render API; change `frontend/proxy.conf.json` to `http://localhost:5000` if you want to use a locally running API instead. Production builds use the Render API URL in `frontend/src/environments/environment.production.ts`. The API allows HTTPS preview origins matching this Vercel project/account, plus origins configured under `AllowedOrigins`. If you use a stable custom frontend domain, add its exact origin to `AllowedOrigins` (or configure it in Render with `AllowedOrigins__0`).
+For local development, `ng serve` proxies `/api` to the deployed Render API; change `frontend/proxy.conf.json` to `http://localhost:5000` if you want to use a locally running API instead. Production builds use `/api`, which the Vercel rewrite in `frontend/vercel.json` forwards to Render. The API also allows HTTPS preview origins matching this Vercel project/account, plus origins configured under `AllowedOrigins`.
 
 ## Features
 
