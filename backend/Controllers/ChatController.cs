@@ -38,19 +38,21 @@ public sealed class ChatController(
                 || string.IsNullOrWhiteSpace(message.Content)))
             return BadRequest(new { message = "Chat history can only contain non-empty user and assistant messages." });
 
-        var menu = await db.Restaurants.AsNoTracking()
-            .Where(restaurant => restaurant.IsActive)
-            .SelectMany(restaurant => restaurant.FoodItems
-                .Where(item => item.IsAvailable)
-                .Select(item => new
-                {
-                    restaurantName = restaurant.Name,
-                    restaurant.Cuisine,
-                    foodName = item.Name,
-                    item.Description,
-                    item.Category,
-                    item.Price
-                }))
+        var menu = await (
+            from item in db.FoodItems.AsNoTracking()
+            join restaurant in db.Restaurants.AsNoTracking()
+                on item.RestaurantId equals restaurant.Id
+            where item.IsAvailable && restaurant.IsActive
+            orderby restaurant.Name, item.Name
+            select new
+            {
+                restaurantName = restaurant.Name,
+                restaurant.Cuisine,
+                foodName = item.Name,
+                item.Description,
+                item.Category,
+                item.Price
+            })
             .Take(100)
             .ToListAsync(cancellationToken);
 
