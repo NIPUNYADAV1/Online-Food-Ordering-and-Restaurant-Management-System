@@ -38,10 +38,21 @@ builder.Services.AddRateLimiter(options =>
                 AutoReplenishment = true
             }));
 });
+var allowedOrigins = builder.Configuration.GetSection("AllowedOrigins").Get<string[]>()
+    ?? ["http://localhost:4200"];
 builder.Services.AddCors(options => options.AddPolicy("Angular", policy =>
-    policy.WithOrigins(builder.Configuration.GetSection("AllowedOrigins").Get<string[]>() ?? ["http://localhost:4200"])
-        .AllowAnyHeader()
-        .AllowAnyMethod()));
+    policy.SetIsOriginAllowed(origin =>
+    {
+        if (allowedOrigins.Contains(origin, StringComparer.OrdinalIgnoreCase))
+            return true;
+
+        return Uri.TryCreate(origin, UriKind.Absolute, out var uri)
+            && uri.Scheme == Uri.UriSchemeHttps
+            && uri.Host.StartsWith("food-delivery-frontend-", StringComparison.OrdinalIgnoreCase)
+            && uri.Host.EndsWith("-nipun-f3e8.vercel.app", StringComparison.OrdinalIgnoreCase);
+    })
+    .AllowAnyHeader()
+    .AllowAnyMethod()));
 builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
     .AddJwtBearer(options =>
     {
