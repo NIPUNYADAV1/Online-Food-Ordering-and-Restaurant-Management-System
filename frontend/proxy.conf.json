@@ -1,0 +1,7 @@
+{
+  "/api": {
+    "target": "https://fooddelivery-api-zaj2.onrender.com",
+    "secure": false,
+    "changeOrigin": true
+  }
+}
